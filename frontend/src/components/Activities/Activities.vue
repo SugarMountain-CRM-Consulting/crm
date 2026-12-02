@@ -1,5 +1,6 @@
 <template>
   <ActivityHeader
+    v-if="!currentTab?.extension && !currentTab?.island"
     v-model="activeTab"
     v-model:showWhatsappTemplates="showWhatsappTemplates"
     v-model:showFilesUploader="showFilesUploader"
@@ -10,7 +11,20 @@
     :modalRef="modalRef"
   />
   <FadedScrollableDiv class="flex flex-col h-full overflow-y-auto">
-    <QuotationsList v-if="title == 'Quotations'" :deal="docname" />
+    <!-- records of DocTypes added by other apps (hook crm_extensions) -->
+    <RecordIsland
+      v-if="currentTab?.island"
+      :island="currentTab.island"
+      :doctype="doctype"
+      :docname="docname"
+      :doc="doc"
+    />
+    <ExtensionRelatedList
+      v-else-if="currentTab?.extension"
+      :extension="currentTab.extension"
+      :docname="docname"
+    />
+    <QuotationsList v-else-if="title == 'Quotations'" :deal="docname" />
     <div
       v-else-if="all_activities?.loading"
       class="flex flex-1 flex-col items-center justify-center gap-3 text-2xl-medium text-ink-gray-4"
@@ -523,6 +537,8 @@ import { useNoteView } from '@/composables/noteView'
 import TaskArea from '@/components/Activities/TaskArea.vue'
 import AttachmentArea from '@/components/Activities/AttachmentArea.vue'
 import QuotationsList from '@/components/Activities/QuotationsList.vue'
+import ExtensionRelatedList from '@/components/Extensions/ExtensionRelatedList.vue'
+import RecordIsland from '@/components/Extensions/RecordIsland.vue'
 import DataFields from '@/components/Activities/DataFields.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ActivityIcon from '@/components/Icons/ActivityIcon.vue'
@@ -620,6 +636,10 @@ const title = computed(
   () =>
     props.tabs?.find((tab) => tab.value === activeTab.value)?.name ||
     'Activity',
+)
+
+const currentTab = computed(() =>
+  props.tabs?.find((tab) => tab.value === activeTab.value),
 )
 
 const changeTabTo = (tabName) => {

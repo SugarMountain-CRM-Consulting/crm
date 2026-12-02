@@ -161,6 +161,7 @@
     >
       <template #tab-label="{ tab }">{{ __(tab.label) }}</template>
       <template #tab-suffix="{ tab, active }">
+        <template v-if="!tab.extension && !tab.island">
         <Badge
           :class="[active ? 'bg-surface-gray-10' : 'bg-gray-600']"
           variant="solid"
@@ -169,8 +170,21 @@
         >
           {{ tab.count }}
         </Badge>
+        </template>
       </template>
       <template #tab-panel="{ tab }">
+        <RecordIsland
+          v-if="tab.island"
+          :island="tab.island"
+          doctype="CRM Organization"
+          :docname="props.organizationId"
+          :doc="organization.doc"
+        />
+        <ExtensionRelatedList
+          v-else-if="tab.extension"
+          :extension="tab.extension"
+          :docname="props.organizationId"
+        />
         <DealsListView
           v-if="tab.label === 'Deals' && rows.length"
           class="mt-4"
@@ -186,7 +200,7 @@
           :options="{ selectable: false, showTooltip: false }"
         />
         <EmptyState
-          v-if="!rows.length"
+          v-if="!tab.extension && !tab.island && !rows.length"
           :icon="tab.iconLeft"
           :name="__(tab.label)"
           :description="
@@ -224,6 +238,13 @@
 </template>
 
 <script setup>
+import {
+  getRelatedExtensionTabs,
+  getRecordIslandTabs,
+} from '@/stores/extensions'
+import RecordIsland from '@/components/Extensions/RecordIsland.vue'
+import { spriteIcon } from '@/utils/spriteIcon'
+import ExtensionRelatedList from '@/components/Extensions/ExtensionRelatedList.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Resizer from '@/components/Resizer.vue'
 import SidePanelLayout from '@/components/SidePanelLayout.vue'
@@ -442,6 +463,16 @@ const tabs = [
     iconLeft: ContactsIcon,
     count: computed(() => contacts.data?.length),
   },
+  // records of DocTypes added by other apps (hook crm_extensions)
+  ...getRelatedExtensionTabs('CRM Organization').map((tab) => ({
+    ...tab,
+    iconLeft: spriteIcon(tab.icon),
+  })),
+  // islands of other apps (hook crm_record_islands)
+  ...getRecordIslandTabs('CRM Organization').map((tab) => ({
+    ...tab,
+    iconLeft: spriteIcon(tab.icon),
+  })),
 ]
 
 const deals = createListResource({

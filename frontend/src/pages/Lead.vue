@@ -256,6 +256,11 @@
   />
 </template>
 <script setup>
+import {
+  getRelatedExtensionTabs,
+  getRecordIslandTabs,
+} from '@/stores/extensions'
+import { spriteIcon } from '@/utils/spriteIcon'
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
@@ -640,6 +645,18 @@ const tabs = computed(() => {
       condition: () => whatsappEnabled.value,
     },
   ]
+  // records of DocTypes added by other apps (hook crm_extensions)
+  tabOptions.push(
+    ...getRelatedExtensionTabs('CRM Lead').map((tab) => ({
+      ...tab,
+      iconLeft: spriteIcon(tab.icon),
+    })),
+    // islands of other apps (hook crm_record_islands)
+    ...getRecordIslandTabs('CRM Lead').map((tab) => ({
+      ...tab,
+      iconLeft: spriteIcon(tab.icon),
+    })),
+  )
   return tabOptions.filter((tab) => (tab.condition ? tab.condition() : true))
 })
 
