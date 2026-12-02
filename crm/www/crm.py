@@ -94,6 +94,8 @@ def get_boot():
 			"cloud_settings": get_cloud_settings(),
 			"translated_doctypes": get_translated_doctypes(),
 			"translated_messages": get_messages_for_boot(),
+			"crm_extensions": get_crm_extensions(),
+			"crm_record_islands": get_crm_record_islands(),
 			"timezone": {
 				"system": get_system_timezone(),
 				"user": frappe.db.get_value("User", frappe.session.user, "time_zone")
@@ -103,6 +105,28 @@ def get_boot():
 			"is_insights_installed": is_insights_installed(),
 		}
 	)
+
+
+def get_crm_extensions() -> list:
+	"""DocTypes other apps add to the CRM UI (hook `crm_extensions`). Never breaks the page load."""
+	try:
+		from crm.api.extensions import get_extensions
+
+		return get_extensions()
+	except Exception:
+		frappe.log_error(title="CRM extensions")
+		return []
+
+
+def get_crm_record_islands() -> list:
+	"""Island tabs other apps add to CRM record pages (hook `crm_record_islands`)."""
+	try:
+		from crm.api.extensions import get_record_islands
+
+		return get_record_islands()
+	except Exception:
+		frappe.log_error(title="CRM record islands")
+		return []
 
 
 def get_cloud_settings() -> dict:
