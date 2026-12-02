@@ -33,9 +33,9 @@ _list = get_list_defaults(doctype)
 
 ## Where a change belongs
 Use the first level that gives a good result:
-1. Configuration (custom fields, CRM Fields Layout, Form Scripts), in `olib_crm` or the customer app.
-2. Own screens as islands or extension modules (hooks `crm_record_islands`, `crm_extensions`), in `olib_crm` or the customer app.
-3. A new generic extension point here. Nothing specific to olib or a customer.
+1. Configuration (custom fields, CRM Fields Layout, Form Scripts), in `xrm` or the customer app.
+2. Own screens as islands or extension modules (hooks `crm_record_islands`, `crm_extensions`), in `xrm` or the customer app.
+3. A new generic extension point here. Nothing specific to XRM or a customer.
 4. A change to a CRM screen here: new code in new files, only a few lines in the upstream file, one commit per change.
 
 Also:
