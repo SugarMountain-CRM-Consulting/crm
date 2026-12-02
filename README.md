@@ -1,3 +1,13 @@
+<!-- OLIB-FORK BEGIN: note that this is a fork -->
+> [!IMPORTANT]
+> **This is a thin fork of [Frappe CRM](https://github.com/frappe/crm)**, maintained by Sugar Mountain on branch `olib-16`.
+> It adds extension points, so that other Frappe apps can show their own DocTypes and screens inside the CRM.
+>
+> - **Every change is marked** in the code: search for `OLIB-FORK` (`git grep -n OLIB-FORK`). Files that exist only in this fork have `OLIB-FORK FILE` in their first lines. Code without a marker is original Frappe CRM code.
+> - **All changed and added files, the rules for changes and the update steps** are in [OLIB_CHANGES.md](OLIB_CHANGES.md).
+> - The licence is the AGPL-3.0, like the original. The original README follows below.
+<!-- OLIB-FORK END -->
+
 <div align="center" markdown="1">
 
 <a href="https://frappe.io/products/crm">

@@ -1,5 +1,20 @@
 # CRM — Project Context
 
+<!-- OLIB-FORK BEGIN: rules for working in this fork -->
+This repository is a thin fork of Frappe CRM (branch `olib-16`); the context below this block is from upstream. Read `OLIB_CHANGES.md` before changing anything.
+
+- **Mark every change** to an upstream file with `OLIB-FORK BEGIN: <reason>` … `OLIB-FORK END`, or `OLIB-FORK: <reason>` above a single line. For replaced code, add `was: <original code>`.
+- **New files** start with `OLIB-FORK FILE: not part of upstream Frappe CRM. <purpose>`.
+- **List** every changed or new file in `OLIB_CHANGES.md`.
+- **Find** existing changes with `git grep -n OLIB-FORK`. Code without a marker is upstream code.
+- **Keep upstream edits small.** Put new code in new files. Don't reformat or refactor upstream code.
+- **Nothing specific to olib or a customer** belongs here. That goes into `olib_crm` or `olib_<customer>`, through the hooks `crm_extensions` and `crm_record_islands`.
+- **Don't rename** the app (`crm`, "Frappe CRM"), its objects or its terms (Deal, Organization …).
+- **Before committing,** run `python3 scripts/check_fork_markers.py`, and in `frontend/` run `yarn test:run` and `yarn build`.
+- **Server tests** only on a separate test site: they leave many records behind.
+- **Upstream updates** are merged, never rebased.
+<!-- OLIB-FORK END -->
+
 ## What this project is
 
 Frappe CRM frontend. Vue 3 + frappe-ui. The backend is Frappe Python. Scripts in
