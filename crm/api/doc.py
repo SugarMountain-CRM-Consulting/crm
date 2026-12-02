@@ -10,6 +10,7 @@ from frappe.model.document import get_controller
 from frappe.utils import make_filter_tuple
 from pypika import Criterion
 
+from crm.api.extensions import get_list_defaults
 from crm.api.views import get_views
 from crm.fcrm.doctype.crm_form_script.crm_form_script import get_form_script
 from crm.utils import is_frappe_version
@@ -346,7 +347,7 @@ def get_data(
 
 	is_default = True
 	data = []
-	_list = get_controller(doctype)
+	_list = get_list_defaults(doctype)
 	default_rows = []
 	default_column_keys = []
 	if hasattr(_list, "default_list_data"):

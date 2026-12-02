@@ -2,6 +2,7 @@ from unittest.mock import patch
 
 import frappe
 
+from crm.api.doc import get_data
 from crm.api.extensions import get_extensions, get_record_islands, get_timeline
 from crm.tests import CRMTestCase
 
@@ -106,3 +107,17 @@ class TestExtensions(CRMTestCase):
 		frappe.set_user(self.user)
 		with self.assertRaises(frappe.PermissionError):
 			get_timeline("CRM Lead", lead.name)
+
+	def test_list_and_kanban_work_without_controller_defaults(self):
+		# ToDo is a plain DocType: its controller has no default_list_data
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Extension list"}).insert()
+		args = {"doctype": "ToDo", "filters": {"name": todo.name}, "order_by": "modified desc"}
+
+		for view_type in ("list", "group_by"):
+			result = get_data(**args, view={"view_type": view_type, "group_by_field": "status"})
+			self.assertEqual([d["name"] for d in result["data"]], [todo.name])
+			self.assertIn("status", [c["key"] for c in result["columns"]])
+
+		result = get_data(**args, view={"view_type": "kanban"}, column_field="status")
+		self.assertEqual(result["title_field"], frappe.get_meta("ToDo").title_field or "name")
+		self.assertNotEqual(result["kanban_fields"], ["name"])

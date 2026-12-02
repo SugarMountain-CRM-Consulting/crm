@@ -25,9 +25,50 @@ record pages of the `related` doctypes. Only DocTypes the user may read are retu
 """
 
 import json
+from types import SimpleNamespace
 
 import frappe
 from frappe import _
+from frappe.model import no_value_fields
+from frappe.model.document import get_controller
+
+
+def get_list_defaults(doctype: str):
+	"""Source of the default list columns and kanban card fields for `crm.api.doc.get_data`.
+
+	CRM DocTypes define `default_list_data` (and `default_kanban_settings`) on their controller. DocTypes
+	of other apps usually don't, so their defaults come from the meta: title field + "In List View" fields.
+	"""
+	controller = get_controller(doctype)
+	if hasattr(controller, "default_list_data"):
+		return controller
+
+	meta = frappe.get_meta(doctype)
+	title = meta.title_field or "name"
+	fields = [
+		df
+		for df in meta.fields
+		if df.in_list_view and not df.hidden and df.fieldname != title and df.fieldtype not in no_value_fields
+	]
+	title_label = meta.get_label(title) if title != "name" else "Name"
+
+	def default_list_data():
+		columns = [{"label": title_label, "type": "Data", "key": title, "width": "16rem"}]
+		for df in fields:
+			column = {"label": df.label, "type": df.fieldtype, "key": df.fieldname, "width": "10rem"}
+			if df.fieldtype == "Link":
+				column["options"] = df.options
+			columns.append(column)
+		columns.append({"label": "Last Modified", "type": "Datetime", "key": "modified", "width": "8rem"})
+		return {"columns": columns, "rows": list(dict.fromkeys(["name", *(c["key"] for c in columns)]))}
+
+	def default_kanban_settings():
+		kanban_fields = [df.fieldname for df in fields][:4] or ["modified"]
+		return {"title_field": title, "kanban_fields": json.dumps(kanban_fields)}
+
+	return SimpleNamespace(
+		default_list_data=default_list_data, default_kanban_settings=default_kanban_settings
+	)
 
 
 @frappe.whitelist()
