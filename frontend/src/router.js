@@ -94,6 +94,19 @@ const routes = [
     component: () => import(`@/pages/${handleMobileView('Organization')}.vue`),
     props: true,
   },
+  // DocTypes added by other apps (hook crm_extensions): one generic list and record page
+  {
+    alias: '/m/:doctype',
+    path: '/m/:doctype/view/:viewType?',
+    name: 'ExtensionList',
+    component: () => import('@/pages/ExtensionList.vue'),
+  },
+  {
+    path: '/m/:doctype/:docname',
+    name: 'ExtensionRecord',
+    component: () => import('@/pages/ExtensionRecord.vue'),
+    props: true,
+  },
   {
     alias: '/call-logs',
     path: '/call-logs/view/:viewType?',

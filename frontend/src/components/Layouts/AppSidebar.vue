@@ -170,7 +170,11 @@ import CollapsibleSection from '@/components/CollapsibleSection.vue'
 import Icon from '@/components/Icon.vue'
 import PinIcon from '@/components/Icons/PinIcon.vue'
 import UserDropdown from '@/components/UserDropdown.vue'
-import { getNavigationItems } from '@/utils/navigation'
+import {
+  getNavigationItems,
+  getExtensionNavigationItems,
+} from '@/utils/navigation'
+import { getExtensionByDoctype } from '@/stores/extensions'
 import ContactsIcon from '@/components/Icons/ContactsIcon.vue'
 import DealsIcon from '@/components/Icons/DealsIcon.vue'
 import LeadsIcon from '@/components/Icons/LeadsIcon.vue'
@@ -228,12 +232,16 @@ const allViews = computed(() => {
       name: 'All Views',
       hideLabel: true,
       opened: true,
-      views: links.map((link) => ({
-        label: link.label,
-        icon: link.icon,
-        key: link.route,
-        to: { name: link.route },
-      })),
+      views: [
+        ...links.map((link) => ({
+          label: link.label,
+          icon: link.icon,
+          key: link.route,
+          to: { name: link.route },
+        })),
+        // DocTypes added by other apps (hook crm_extensions)
+        ...getExtensionNavigationItems(),
+      ],
     },
   ]
   if (getPublicViews().length) {
@@ -262,7 +270,13 @@ function parseView(views) {
       key: view.name,
       to: {
         name: view.route_name,
-        params: { viewType: view.type || 'list' },
+        params: {
+          viewType: view.type || 'list',
+          // saved views of DocTypes added by other apps live on the generic route
+          ...(view.route_name === 'ExtensionList'
+            ? { doctype: getExtensionByDoctype(view.dt)?.slug }
+            : {}),
+        },
         query: { view: view.name },
       },
     }
@@ -292,6 +306,12 @@ function getIcon(routeName, icon) {
 
 // A saved view's key is its name; a plain nav item's key is its route name.
 function currentRouteKey() {
+  if (
+    !route.query.view &&
+    ['ExtensionList', 'ExtensionRecord'].includes(route.name)
+  ) {
+    return `ext:${route.params.doctype}`
+  }
   return route.query.view || route.name
 }
 
@@ -320,7 +340,7 @@ function selectItem(event, key) {
 }
 
 watch(
-  () => [route.name, route.query.view],
+  () => [route.name, route.query.view, route.params.doctype],
   () => (activeItem.value = currentRouteKey()),
 )
 

@@ -8,6 +8,8 @@ import TaskIcon from '@/components/Icons/TaskIcon.vue'
 import LucideHouse from '~icons/lucide/house'
 import LucideLayoutDashboard from '~icons/lucide/layout-dashboard'
 import router from '@/router'
+import { spriteIcon } from '@/utils/spriteIcon'
+import { getExtensions, extensionListRoute } from '@/stores/extensions'
 
 export const navigationItems = [
   { label: 'Home', icon: LucideHouse, route: 'Home', desktopOnly: true },
@@ -25,6 +27,16 @@ export const navigationItems = [
   { label: 'Tasks', icon: TaskIcon, route: 'Tasks' },
   { label: 'Call Logs', icon: PhoneIcon, route: 'Call Logs' },
 ]
+
+/** Sidebar entries for DocTypes added by other apps (hook `crm_extensions`). */
+export function getExtensionNavigationItems() {
+  return getExtensions().map((ext) => ({
+    label: ext.label,
+    icon: spriteIcon(ext.icon),
+    key: `ext:${ext.slug}`,
+    to: extensionListRoute(ext),
+  }))
+}
 
 export function getNavigationItems({ mobile = false } = {}) {
   return navigationItems.filter(

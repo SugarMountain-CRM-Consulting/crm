@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-center">
     <router-link
-      :to="{ name: routeName }"
+      :to="{ name: routeName, params: routeParams }"
       class="px-0.5 py-1 text-lg-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
       :class="[
         viewControls && viewControls.viewsDropdownOptions
@@ -9,7 +9,7 @@
           : 'text-ink-gray-7',
       ]"
     >
-      {{ __(routeName) }}
+      {{ label || __(routeName) }}
     </router-link>
     <span
       v-if="viewControls && viewControls.viewsDropdownOptions"
@@ -69,6 +69,9 @@ import { Dropdown } from 'frappe-ui'
 
 defineProps({
   routeName: { type: String, required: true },
+  // generic pages (e.g. DocTypes added via crm_extensions) pass their own label and route params
+  label: { type: String, default: '' },
+  routeParams: { type: Object, default: () => ({}) },
 })
 
 const viewControls = defineModel({ type: Object, default: () => ({}) })
