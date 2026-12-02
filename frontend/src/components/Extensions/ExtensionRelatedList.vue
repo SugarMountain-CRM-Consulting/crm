@@ -1,3 +1,4 @@
+<!-- OLIB-FORK FILE: not part of upstream Frappe CRM. Tab with the records of a module on a CRM record. -->
 <template>
   <div class="flex flex-col gap-3 px-3 py-4 sm:px-10">
     <div class="flex items-center justify-between">

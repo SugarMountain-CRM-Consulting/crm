@@ -256,11 +256,13 @@
   />
 </template>
 <script setup>
+// OLIB-FORK BEGIN: tabs of other apps
 import {
   getRelatedExtensionTabs,
   getRecordIslandTabs,
 } from '@/stores/extensions'
 import { spriteIcon } from '@/utils/spriteIcon'
+// OLIB-FORK END
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
 import ErrorPage from '@/components/ErrorPage.vue'
 import Icon from '@/components/Icon.vue'
@@ -645,7 +647,8 @@ const tabs = computed(() => {
       condition: () => whatsappEnabled.value,
     },
   ]
-  // records of DocTypes added by other apps (hook crm_extensions)
+  // OLIB-FORK BEGIN: tabs of other apps
+  // records of their DocTypes (hook crm_extensions)
   tabOptions.push(
     ...getRelatedExtensionTabs('CRM Lead').map((tab) => ({
       ...tab,
@@ -657,6 +660,7 @@ const tabs = computed(() => {
       iconLeft: spriteIcon(tab.icon),
     })),
   )
+  // OLIB-FORK END
   return tabOptions.filter((tab) => (tab.condition ? tab.condition() : true))
 })
 

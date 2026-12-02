@@ -1,3 +1,4 @@
+<!-- OLIB-FORK FILE: not part of upstream Frappe CRM. Timeline on the record page of a module. -->
 <template>
   <div class="flex h-full min-h-0 flex-col">
     <TimelineContainer>

@@ -94,8 +94,10 @@ def get_boot():
 			"cloud_settings": get_cloud_settings(),
 			"translated_doctypes": get_translated_doctypes(),
 			"translated_messages": get_messages_for_boot(),
+			# OLIB-FORK BEGIN: modules and islands of other apps
 			"crm_extensions": get_crm_extensions(),
 			"crm_record_islands": get_crm_record_islands(),
+			# OLIB-FORK END
 			"timezone": {
 				"system": get_system_timezone(),
 				"user": frappe.db.get_value("User", frappe.session.user, "time_zone")
@@ -107,6 +109,7 @@ def get_boot():
 	)
 
 
+# OLIB-FORK BEGIN: boot data for the hooks crm_extensions and crm_record_islands
 def get_crm_extensions() -> list:
 	"""DocTypes other apps add to the CRM UI (hook `crm_extensions`). Never breaks the page load."""
 	try:
@@ -127,6 +130,9 @@ def get_crm_record_islands() -> list:
 	except Exception:
 		frappe.log_error(title="CRM record islands")
 		return []
+
+
+# OLIB-FORK END
 
 
 def get_cloud_settings() -> dict:

@@ -1,3 +1,4 @@
+<!-- OLIB-FORK FILE: not part of upstream Frappe CRM. Generic list of a module, based on ContactsListView.vue. -->
 <template>
   <ListView
     :class="$attrs.class"

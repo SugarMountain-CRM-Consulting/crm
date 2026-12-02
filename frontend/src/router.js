@@ -94,7 +94,7 @@ const routes = [
     component: () => import(`@/pages/${handleMobileView('Organization')}.vue`),
     props: true,
   },
-  // DocTypes added by other apps (hook crm_extensions): one generic list and record page
+  // OLIB-FORK BEGIN: generic list and record page for DocTypes of other apps (hook crm_extensions)
   {
     alias: '/m/:doctype',
     path: '/m/:doctype/view/:viewType?',
@@ -107,6 +107,7 @@ const routes = [
     component: () => import('@/pages/ExtensionRecord.vue'),
     props: true,
   },
+  // OLIB-FORK END
   {
     alias: '/call-logs',
     path: '/call-logs/view/:viewType?',

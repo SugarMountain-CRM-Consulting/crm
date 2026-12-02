@@ -1,3 +1,4 @@
+<!-- OLIB-FORK FILE: not part of upstream Frappe CRM. Shows an island of another app as a tab. -->
 <template>
   <div class="px-3 py-4 sm:px-10">
     <Island

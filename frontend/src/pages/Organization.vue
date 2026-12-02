@@ -161,6 +161,7 @@
     >
       <template #tab-label="{ tab }">{{ __(tab.label) }}</template>
       <template #tab-suffix="{ tab, active }">
+        <!-- OLIB-FORK BEGIN: wrapped in v-if, tabs of other apps have no count -->
         <template v-if="!tab.extension && !tab.island">
         <Badge
           :class="[active ? 'bg-surface-gray-10' : 'bg-gray-600']"
@@ -171,8 +172,10 @@
           {{ tab.count }}
         </Badge>
         </template>
+        <!-- OLIB-FORK END -->
       </template>
       <template #tab-panel="{ tab }">
+        <!-- OLIB-FORK BEGIN: tabs of other apps (hooks crm_extensions, crm_record_islands) -->
         <RecordIsland
           v-if="tab.island"
           :island="tab.island"
@@ -185,6 +188,7 @@
           :extension="tab.extension"
           :docname="props.organizationId"
         />
+        <!-- OLIB-FORK END -->
         <DealsListView
           v-if="tab.label === 'Deals' && rows.length"
           class="mt-4"
@@ -199,6 +203,7 @@
           :columns="columns"
           :options="{ selectable: false, showTooltip: false }"
         />
+        <!-- OLIB-FORK BEGIN: not for tabs of other apps. was: v-if="!rows.length" -->
         <EmptyState
           v-if="!tab.extension && !tab.island && !rows.length"
           :icon="tab.iconLeft"
@@ -209,6 +214,7 @@
               : ''
           "
         />
+        <!-- OLIB-FORK END -->
       </template>
     </Tabs>
   </div>
@@ -238,6 +244,7 @@
 </template>
 
 <script setup>
+// OLIB-FORK BEGIN: tabs of other apps
 import {
   getRelatedExtensionTabs,
   getRecordIslandTabs,
@@ -245,6 +252,7 @@ import {
 import RecordIsland from '@/components/Extensions/RecordIsland.vue'
 import { spriteIcon } from '@/utils/spriteIcon'
 import ExtensionRelatedList from '@/components/Extensions/ExtensionRelatedList.vue'
+// OLIB-FORK END
 import ErrorPage from '@/components/ErrorPage.vue'
 import Resizer from '@/components/Resizer.vue'
 import SidePanelLayout from '@/components/SidePanelLayout.vue'
@@ -463,7 +471,8 @@ const tabs = [
     iconLeft: ContactsIcon,
     count: computed(() => contacts.data?.length),
   },
-  // records of DocTypes added by other apps (hook crm_extensions)
+  // OLIB-FORK BEGIN: tabs of other apps
+  // records of their DocTypes (hook crm_extensions)
   ...getRelatedExtensionTabs('CRM Organization').map((tab) => ({
     ...tab,
     iconLeft: spriteIcon(tab.icon),
@@ -473,6 +482,7 @@ const tabs = [
     ...tab,
     iconLeft: spriteIcon(tab.icon),
   })),
+  // OLIB-FORK END
 ]
 
 const deals = createListResource({

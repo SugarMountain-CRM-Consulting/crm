@@ -1,3 +1,4 @@
+# OLIB-FORK FILE: not part of upstream Frappe CRM. Tests for crm/api/extensions.py.
 from unittest.mock import patch
 
 import frappe

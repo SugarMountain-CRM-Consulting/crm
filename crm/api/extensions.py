@@ -1,5 +1,5 @@
-# Copyright (c) 2026, Frappe Technologies Pvt. Ltd. and Contributors
-# GNU GPLv3 License. See license.txt
+# OLIB-FORK FILE: not part of upstream Frappe CRM. Hooks that let other apps add modules and islands.
+# License: AGPL-3.0, like Frappe CRM. See LICENSE.
 
 """Extension point: other apps add their own DocTypes to the CRM UI.
 

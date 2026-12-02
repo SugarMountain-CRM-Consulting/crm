@@ -8,8 +8,10 @@ import TaskIcon from '@/components/Icons/TaskIcon.vue'
 import LucideHouse from '~icons/lucide/house'
 import LucideLayoutDashboard from '~icons/lucide/layout-dashboard'
 import router from '@/router'
+// OLIB-FORK BEGIN: sidebar entries of other apps
 import { spriteIcon } from '@/utils/spriteIcon'
 import { getExtensions, extensionListRoute } from '@/stores/extensions'
+// OLIB-FORK END
 
 export const navigationItems = [
   { label: 'Home', icon: LucideHouse, route: 'Home', desktopOnly: true },
@@ -28,6 +30,7 @@ export const navigationItems = [
   { label: 'Call Logs', icon: PhoneIcon, route: 'Call Logs' },
 ]
 
+// OLIB-FORK BEGIN
 /** Sidebar entries for DocTypes added by other apps (hook `crm_extensions`). */
 export function getExtensionNavigationItems() {
   return getExtensions().map((ext) => ({
@@ -37,6 +40,7 @@ export function getExtensionNavigationItems() {
     to: extensionListRoute(ext),
   }))
 }
+// OLIB-FORK END
 
 export function getNavigationItems({ mobile = false } = {}) {
   return navigationItems.filter(

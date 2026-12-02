@@ -10,6 +10,7 @@ from frappe.model.document import get_controller
 from frappe.utils import make_filter_tuple
 from pypika import Criterion
 
+# OLIB-FORK: list defaults for DocTypes of other apps
 from crm.api.extensions import get_list_defaults
 from crm.api.views import get_views
 from crm.fcrm.doctype.crm_form_script.crm_form_script import get_form_script
@@ -347,6 +348,7 @@ def get_data(
 
 	is_default = True
 	data = []
+	# OLIB-FORK: defaults also for DocTypes without default_list_data; was: _list = get_controller(doctype)
 	_list = get_list_defaults(doctype)
 	default_rows = []
 	default_column_keys = []

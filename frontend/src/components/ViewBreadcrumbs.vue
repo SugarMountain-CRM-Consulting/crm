@@ -1,5 +1,7 @@
 <template>
   <div class="flex items-center">
+    <!-- OLIB-FORK BEGIN: own label and route params for the generic module pages.
+         was: :to="{ name: routeName }" and {{ __(routeName) }} -->
     <router-link
       :to="{ name: routeName, params: routeParams }"
       class="px-0.5 py-1 text-lg-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-outline-gray-3"
@@ -11,6 +13,7 @@
     >
       {{ label || __(routeName) }}
     </router-link>
+    <!-- OLIB-FORK END -->
     <span
       v-if="viewControls && viewControls.viewsDropdownOptions"
       class="mx-0.5 text-base text-ink-gray-4"
@@ -69,9 +72,10 @@ import { Dropdown } from 'frappe-ui'
 
 defineProps({
   routeName: { type: String, required: true },
-  // generic pages (e.g. DocTypes added via crm_extensions) pass their own label and route params
+  // OLIB-FORK BEGIN: passed by the generic module pages
   label: { type: String, default: '' },
   routeParams: { type: Object, default: () => ({}) },
+  // OLIB-FORK END
 })
 
 const viewControls = defineModel({ type: Object, default: () => ({}) })

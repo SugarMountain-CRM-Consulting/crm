@@ -1,3 +1,4 @@
+<!-- OLIB-FORK FILE: not part of upstream Frappe CRM. Generic record page of a module. -->
 <template>
   <template v-if="extension && document.doc">
     <LayoutHeader>

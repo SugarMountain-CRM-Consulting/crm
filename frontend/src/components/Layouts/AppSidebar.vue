@@ -170,11 +170,14 @@ import CollapsibleSection from '@/components/CollapsibleSection.vue'
 import Icon from '@/components/Icon.vue'
 import PinIcon from '@/components/Icons/PinIcon.vue'
 import UserDropdown from '@/components/UserDropdown.vue'
+// OLIB-FORK BEGIN: sidebar entries of other apps
+// was: import { getNavigationItems } from '@/utils/navigation'
 import {
   getNavigationItems,
   getExtensionNavigationItems,
 } from '@/utils/navigation'
 import { getExtensionByDoctype } from '@/stores/extensions'
+// OLIB-FORK END
 import ContactsIcon from '@/components/Icons/ContactsIcon.vue'
 import DealsIcon from '@/components/Icons/DealsIcon.vue'
 import LeadsIcon from '@/components/Icons/LeadsIcon.vue'
@@ -232,6 +235,8 @@ const allViews = computed(() => {
       name: 'All Views',
       hideLabel: true,
       opened: true,
+      // OLIB-FORK BEGIN: DocTypes of other apps added (hook crm_extensions)
+      // was: views: links.map((link) => ({ label, icon, key, to }))
       views: [
         ...links.map((link) => ({
           label: link.label,
@@ -239,9 +244,9 @@ const allViews = computed(() => {
           key: link.route,
           to: { name: link.route },
         })),
-        // DocTypes added by other apps (hook crm_extensions)
         ...getExtensionNavigationItems(),
       ],
+      // OLIB-FORK END
     },
   ]
   if (getPublicViews().length) {
@@ -270,13 +275,15 @@ function parseView(views) {
       key: view.name,
       to: {
         name: view.route_name,
+        // OLIB-FORK BEGIN: saved views of DocTypes of other apps live on the generic route
+        // was: params: { viewType: view.type || 'list' },
         params: {
           viewType: view.type || 'list',
-          // saved views of DocTypes added by other apps live on the generic route
           ...(view.route_name === 'ExtensionList'
             ? { doctype: getExtensionByDoctype(view.dt)?.slug }
             : {}),
         },
+        // OLIB-FORK END
         query: { view: view.name },
       },
     }
@@ -306,12 +313,14 @@ function getIcon(routeName, icon) {
 
 // A saved view's key is its name; a plain nav item's key is its route name.
 function currentRouteKey() {
+  // OLIB-FORK BEGIN: highlight the entry of the open module
   if (
     !route.query.view &&
     ['ExtensionList', 'ExtensionRecord'].includes(route.name)
   ) {
     return `ext:${route.params.doctype}`
   }
+  // OLIB-FORK END
   return route.query.view || route.name
 }
 
@@ -340,6 +349,7 @@ function selectItem(event, key) {
 }
 
 watch(
+  // OLIB-FORK: modules share one route; was: () => [route.name, route.query.view],
   () => [route.name, route.query.view, route.params.doctype],
   () => (activeItem.value = currentRouteKey()),
 )

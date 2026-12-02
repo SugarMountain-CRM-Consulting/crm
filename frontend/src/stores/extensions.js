@@ -1,3 +1,4 @@
+// OLIB-FORK FILE: not part of upstream Frappe CRM. Modules and islands from the boot data.
 // DocTypes other apps add to the CRM UI (hook `crm_extensions`, see crm/api/extensions.py).
 // Sent with the page boot as `window.crm_extensions`.
 

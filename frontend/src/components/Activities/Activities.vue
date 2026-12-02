@@ -1,4 +1,5 @@
 <template>
+  <!-- OLIB-FORK BEGIN: v-if added, extension and island tabs have their own header -->
   <ActivityHeader
     v-if="!currentTab?.extension && !currentTab?.island"
     v-model="activeTab"
@@ -10,8 +11,10 @@
     :whatsappBox="whatsappBox"
     :modalRef="modalRef"
   />
+  <!-- OLIB-FORK END -->
   <FadedScrollableDiv class="flex flex-col h-full overflow-y-auto">
-    <!-- records of DocTypes added by other apps (hook crm_extensions) -->
+    <!-- OLIB-FORK BEGIN: tabs of other apps (hooks crm_extensions, crm_record_islands).
+         was: <QuotationsList v-if="title == 'Quotations'" :deal="docname" /> -->
     <RecordIsland
       v-if="currentTab?.island"
       :island="currentTab.island"
@@ -25,6 +28,7 @@
       :docname="docname"
     />
     <QuotationsList v-else-if="title == 'Quotations'" :deal="docname" />
+    <!-- OLIB-FORK END -->
     <div
       v-else-if="all_activities?.loading"
       class="flex flex-1 flex-col items-center justify-center gap-3 text-2xl-medium text-ink-gray-4"
@@ -537,8 +541,10 @@ import { useNoteView } from '@/composables/noteView'
 import TaskArea from '@/components/Activities/TaskArea.vue'
 import AttachmentArea from '@/components/Activities/AttachmentArea.vue'
 import QuotationsList from '@/components/Activities/QuotationsList.vue'
+// OLIB-FORK BEGIN: tabs of other apps
 import ExtensionRelatedList from '@/components/Extensions/ExtensionRelatedList.vue'
 import RecordIsland from '@/components/Extensions/RecordIsland.vue'
+// OLIB-FORK END
 import DataFields from '@/components/Activities/DataFields.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import ActivityIcon from '@/components/Icons/ActivityIcon.vue'
@@ -638,9 +644,11 @@ const title = computed(
     'Activity',
 )
 
+// OLIB-FORK BEGIN: the whole tab object, to recognise extension and island tabs
 const currentTab = computed(() =>
   props.tabs?.find((tab) => tab.value === activeTab.value),
 )
+// OLIB-FORK END
 
 const changeTabTo = (tabName) => {
   if (!props.tabs?.some((tab) => tab.value === tabName)) return
