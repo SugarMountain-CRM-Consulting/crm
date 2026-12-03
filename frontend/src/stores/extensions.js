@@ -55,3 +55,17 @@ export function extensionListRoute(ext) {
 export function extensionRecordRoute(ext, name) {
   return { name: 'ExtensionRecord', params: { doctype: ext.slug, docname: name } }
 }
+
+/** Desk address of a record, or of a new record with `defaults` filled in. */
+export function extensionDeskUrl(ext, name, defaults = {}) {
+  if (name) return `/app/${ext.slug}/${encodeURIComponent(name)}`
+  const query = new URLSearchParams(defaults).toString()
+  return `/app/${ext.slug}/new${query ? `?${query}` : ''}`
+}
+
+/** How a list or kanban opens a record: a route in the CRM, or Desk for `open_in_desk`. */
+export function extensionRowOptions(ext, getRoute = (row) => extensionRecordRoute(ext, row.name)) {
+  return ext.open_in_desk
+    ? { getRoute: null, onClick: (row) => window.open(extensionDeskUrl(ext, row.name), '_blank') }
+    : { getRoute, onClick: null }
+}

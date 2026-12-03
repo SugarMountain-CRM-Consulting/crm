@@ -5,6 +5,7 @@ import frappe
 
 from crm.api.doc import get_data
 from crm.api.extensions import get_extensions, get_record_islands, get_timeline
+from crm.fcrm.doctype.crm_view_settings.crm_view_settings import create_or_update_standard_view
 from crm.tests import CRMTestCase
 
 MODULE = "crm.tests.test_extensions"
@@ -32,6 +33,14 @@ def note_extension():
 			],
 		}
 	]
+
+
+def desk_extension():
+	return [{"doctype": "ToDo", "label": "ToDos", "open_in_desk": True}]
+
+
+def single_and_child_extension():
+	return [{"doctype": "FCRM Settings", "label": "Single"}, {"doctype": "CRM Products", "label": "Child table"}]
 
 
 def unknown_extension():
@@ -85,6 +94,23 @@ class TestExtensions(CRMTestCase):
 
 		self.assertEqual(self.extensions("note_extension"), [])
 
+	def test_open_in_desk_and_create_permission(self):
+		(note,) = self.extensions("note_extension")
+		(todo,) = self.extensions("desk_extension")
+		self.assertEqual((note["open_in_desk"], note["can_create"]), (False, True))
+		self.assertTrue(todo["open_in_desk"])
+
+		original = frappe.has_permission
+		with patch(
+			"frappe.has_permission",
+			side_effect=lambda doctype, ptype="read", *a, **kw: ptype != "create" and original(doctype, ptype, *a, **kw),
+		):
+			(todo,) = self.extensions("desk_extension")
+		self.assertFalse(todo["can_create"])
+
+	def test_single_and_child_doctypes_are_skipped(self):
+		self.assertEqual(self.extensions("single_and_child_extension"), [])
+
 	def test_unknown_doctype_and_broken_hook_do_not_affect_others(self):
 		with patch("crm.api.extensions.frappe.log_error") as log_error:
 			result = self.extensions("broken_extension", "unknown_extension", "note_extension")
@@ -122,3 +148,15 @@ class TestExtensions(CRMTestCase):
 		result = get_data(**args, view={"view_type": "kanban"}, column_field="status")
 		self.assertEqual(result["title_field"], frappe.get_meta("ToDo").title_field or "name")
 		self.assertNotEqual(result["kanban_fields"], ["name"])
+
+	def test_saved_view_keeps_columns_without_controller_defaults(self):
+		todo = frappe.get_doc({"doctype": "ToDo", "description": "Saved view"}).insert()
+		args = {"doctype": "ToDo", "filters": {"name": todo.name}, "order_by": "modified desc"}
+		before = [c["key"] for c in get_data(**args, view={"view_type": "list"})["columns"]]
+
+		# what the CRM does when a user filters the list: it saves the view without columns
+		create_or_update_standard_view({"doctype": "ToDo", "type": "list", "filters": {"status": "Open"}})
+
+		result = get_data(**args, view={"view_type": "list"})
+		self.assertEqual([c["key"] for c in result["columns"]], before)
+		self.assertEqual(result["data"][0]["name"], todo.name)

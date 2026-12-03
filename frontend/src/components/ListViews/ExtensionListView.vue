@@ -5,11 +5,8 @@
     :columns="columns"
     :rows="rows"
     :options="{
-      getRowRoute: (row) => ({
-        name: 'ExtensionRecord',
-        params: { doctype: extension.slug, docname: row.name },
-        query: { view: route.query.view, viewType: route.params.viewType },
-      }),
+      getRowRoute: rowOptions.getRoute,
+      onRowClick: rowOptions.onClick,
       selectable: options.selectable,
       showTooltip: options.showTooltip,
       resizeColumn: options.resizeColumn,
@@ -109,6 +106,7 @@
 import IndicatorIcon from '@/components/Icons/IndicatorIcon.vue'
 import ListBulkActions from '@/components/ListBulkActions.vue'
 import ListRows from '@/components/ListViews/ListRows.vue'
+import { extensionRecordRoute, extensionRowOptions } from '@/stores/extensions'
 import { isTranslatable, formatDuration } from '@/utils'
 import { Tooltip, Dropdown } from 'frappe-ui'
 import {
@@ -122,7 +120,7 @@ import {
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-defineProps({
+const props = defineProps({
   extension: { type: Object, required: true },
   rows: { type: Array, required: true },
   columns: { type: Array, required: true },
@@ -147,6 +145,12 @@ const emit = defineEmits([
 ])
 
 const route = useRoute()
+const rowOptions = computed(() =>
+  extensionRowOptions(props.extension, (row) => ({
+    ...extensionRecordRoute(props.extension, row.name),
+    query: { view: route.query.view, viewType: route.params.viewType },
+  })),
+)
 const pageLengthCount = defineModel({ type: Number })
 const list = defineModel('list', { type: Object })
 

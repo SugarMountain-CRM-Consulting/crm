@@ -76,6 +76,7 @@ import { getMeta } from '@/stores/meta'
 import {
   getExtensionBySlug,
   getRelatedExtensionTabs,
+  extensionDeskUrl,
   extensionListRoute,
 } from '@/stores/extensions'
 import { setupCustomizations } from '@/utils'
@@ -103,6 +104,8 @@ const router = useRouter()
 const { $dialog, $socket } = globalStore()
 const extension = getExtensionBySlug(props.doctype)
 const doctype = extension?.doctype || ''
+// direct links to a record that belongs in Desk
+if (extension?.open_in_desk) window.location.replace(extensionDeskUrl(extension, props.docname))
 const { doctypeMeta } = getMeta(doctype)
 const errorTitle = ref('')
 const errorMessage = ref('')
@@ -143,7 +146,7 @@ const actions = computed(() => [
   {
     label: __('Open in Desk'),
     icon: 'lucide-external-link',
-    onClick: () => window.open(`/app/${props.doctype}/${props.docname}`, '_blank'),
+    onClick: () => window.open(extensionDeskUrl(extension, props.docname), '_blank'),
   },
   ...(permissions.data?.permissions?.delete
     ? [{ label: __('Delete'), icon: 'lucide-trash-2', onClick: remove }]

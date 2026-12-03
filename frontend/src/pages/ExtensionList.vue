@@ -16,6 +16,7 @@
           :actions="listViewRef.customListActions"
         />
         <Button
+          v-if="extension.can_create"
           variant="solid"
           :label="__('Create')"
           iconLeft="lucide-plus"
@@ -36,7 +37,7 @@
       v-if="route.params.viewType == 'kanban'"
       v-model="list"
       :options="{
-        getRoute: (row) => extensionRecordRoute(extension, row.name),
+        ...extensionRowOptions(extension),
         onNewClick: (column) => create(column),
       }"
       @update="(data) => viewControls.updateKanbanSettings(data)"
@@ -67,8 +68,8 @@
       :name="extension.label"
       :title="__('No {0} yet', [__(extension.label)])"
       :filtered="!!Object.keys(list.params?.filters || {}).length"
-      :importDoctype="extension.doctype"
-      @create="create()"
+      :importDoctype="extension.can_create ? extension.doctype : ''"
+      :onCreate="extension.can_create ? () => create() : null"
     />
   </template>
   <ErrorPage
@@ -90,7 +91,12 @@ import KanbanView from '@/components/Kanban/KanbanView.vue'
 import ExtensionListView from '@/components/ListViews/ExtensionListView.vue'
 import EmptyState from '@/components/ListViews/EmptyState.vue'
 import { getMeta } from '@/stores/meta'
-import { getExtensionBySlug, extensionRecordRoute } from '@/stores/extensions'
+import {
+  getExtensionBySlug,
+  extensionDeskUrl,
+  extensionRecordRoute,
+  extensionRowOptions,
+} from '@/stores/extensions'
 import { useDoctypeModal } from '@/composables/doctypeModal'
 import { formatDate } from '@/utils'
 import { timestampCell } from '@/composables/useTimelinePreferences'
@@ -164,6 +170,10 @@ function create(column) {
   const defaults = {}
   const columnField = list.value?.params?.column_field
   if (column && columnField) defaults[columnField] = column.column.name
+  if (extension.open_in_desk) {
+    window.open(extensionDeskUrl(extension, null, defaults), '_blank')
+    return
+  }
   showModal({
     doctype: extension.doctype,
     title: __('New {0}', [__(extension.label_singular)]),

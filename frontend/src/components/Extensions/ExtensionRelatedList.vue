@@ -5,10 +5,11 @@
       <div class="text-lg-medium text-ink-gray-9">
         {{ __(extension.label) }}
         <span v-if="records.data" class="ml-1 text-base text-ink-gray-5">
-          {{ records.data.length }}
+          {{ records.data.length }}{{ records.hasNextPage ? '+' : '' }}
         </span>
       </div>
       <Button
+        v-if="extension.can_create"
         :label="__('New {0}', [__(extension.label_singular)])"
         iconLeft="lucide-plus"
         @click="create"
@@ -22,7 +23,8 @@
       :options="{
         selectable: false,
         showTooltip: false,
-        getRowRoute: (row) => extensionRecordRoute(extension, row.name),
+        getRowRoute: rowOptions.getRoute,
+        onRowClick: rowOptions.onClick,
       }"
     />
     <EmptyState
@@ -31,6 +33,13 @@
       :icon="extension.icon"
       :description="__('No {0} linked yet.', [__(extension.label)])"
     />
+    <Button
+      v-if="records.hasNextPage"
+      class="self-start"
+      :label="__('Load More')"
+      :loading="records.loading"
+      @click="records.next()"
+    />
   </div>
 </template>
 
@@ -38,7 +47,7 @@
 // Records of a DocType added by another app (hook crm_extensions) that link to this CRM record.
 import EmptyState from '@/components/ListViews/EmptyState.vue'
 import { getMeta } from '@/stores/meta'
-import { extensionRecordRoute } from '@/stores/extensions'
+import { extensionDeskUrl, extensionRowOptions } from '@/stores/extensions'
 import { useDoctypeModal } from '@/composables/doctypeModal'
 import { Button, createListResource } from 'frappe-ui'
 import { ListView } from 'frappe-ui/experimental'
@@ -49,6 +58,7 @@ const props = defineProps({
   docname: { type: String, required: true },
 })
 
+const rowOptions = extensionRowOptions(props.extension)
 const { doctypeMeta } = getMeta(props.extension.doctype)
 const { showModal } = useDoctypeModal()
 
@@ -86,10 +96,15 @@ watch(
 )
 
 function create() {
+  const defaults = { [props.extension.fieldname]: props.docname }
+  if (props.extension.open_in_desk) {
+    window.open(extensionDeskUrl(props.extension, null, defaults), '_blank')
+    return
+  }
   showModal({
     doctype: props.extension.doctype,
     title: __('New {0}', [__(props.extension.label_singular)]),
-    defaults: { [props.extension.fieldname]: props.docname },
+    defaults,
     callbacks: { afterInsert: () => records.reload() },
   })
 }

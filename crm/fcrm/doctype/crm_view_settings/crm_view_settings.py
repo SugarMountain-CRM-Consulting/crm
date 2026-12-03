@@ -4,8 +4,12 @@ import json
 
 import frappe
 from frappe import _
-from frappe.model.document import Document, get_controller
+# OLIB-FORK: get_controller is not used any more; was: from frappe.model.document import Document, get_controller
+from frappe.model.document import Document
 from frappe.utils import parse_json
+
+# OLIB-FORK: list defaults for DocTypes of other apps
+from crm.api.extensions import get_list_defaults
 
 
 class CRMViewSettings(Document):
@@ -170,7 +174,8 @@ def remove_duplicates(l):
 
 
 def sync_default_rows(doctype, type="list"):
-	list = get_controller(doctype)
+	# OLIB-FORK: defaults also for DocTypes without default_list_data; was: list = get_controller(doctype)
+	list = get_list_defaults(doctype)
 	rows = []
 
 	if hasattr(list, "default_list_data"):
@@ -181,7 +186,8 @@ def sync_default_rows(doctype, type="list"):
 
 def sync_default_columns(view):
 	doctype = view.dt or view.doctype
-	list = get_controller(doctype)
+	# OLIB-FORK: defaults also for DocTypes without default_list_data; was: list = get_controller(doctype)
+	list = get_list_defaults(doctype)
 	columns = []
 
 	if view.type == "kanban" and view.column_field:

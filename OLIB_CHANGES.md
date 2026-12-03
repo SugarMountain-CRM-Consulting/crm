@@ -38,6 +38,10 @@ Use the first level that gives a good result:
 3. A new generic extension point here. Nothing specific to XRM or a customer.
 4. A change to a CRM screen here: new code in new files, only a few lines in the upstream file, one commit per change.
 
+A module can be any DocType, also one of ERPNext or another app. If it needs its Desk form (submit, item tables,
+calculations), set `open_in_desk` in `crm_extensions`: list and tabs stay in the CRM, records open in Desk.
+All options are described in `crm/api/extensions.py`.
+
 Also:
 - Keep the original name: the app and the repository stay `crm`, the product stays "Frappe CRM".
 - Keep Frappe CRM's own terms (Deal, Organization …). Don't rename its objects.
@@ -50,6 +54,7 @@ Also:
 | `AGENTS.md` | fork rules for coding agents | – |
 | `crm/www/crm.py` | adds modules and islands to the boot data | modules appear in the sidebar |
 | `crm/api/doc.py` | default columns for DocTypes without `default_list_data` | list, group by and kanban of a module show data |
+| `crm/fcrm/doctype/crm_view_settings/crm_view_settings.py` | the same defaults when a view is saved | filter a module's list: the columns stay, also after a reload |
 | `frontend/src/router.js` | routes `/m/:doctype` for the generic pages | open a module and a record |
 | `frontend/src/utils/navigation.js` | sidebar entries of modules | modules appear in the sidebar |
 | `frontend/src/components/Layouts/AppSidebar.vue` | shows these entries, saved views of modules | entry is highlighted, pinned view opens |

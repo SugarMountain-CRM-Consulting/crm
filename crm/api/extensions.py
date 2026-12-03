@@ -14,6 +14,7 @@ where the function returns a list of
         "label": "Payments",              # sidebar / list label
         "label_singular": "Payment",
         "icon": "wallet",                 # lucide icon name
+        "open_in_desk": False,            # optional: open and create records in Desk instead
         "related": [                      # optional: tabs on CRM records
             {"doctype": "CRM Deal", "fieldname": "deal"},
         ],
@@ -22,6 +23,10 @@ where the function returns a list of
 The CRM then shows each DocType in the sidebar with a generic list page (list / group by / kanban
 views via ViewControls) and a generic record page, and adds a tab with the related records to the
 record pages of the `related` doctypes. Only DocTypes the user may read are returned.
+
+Any DocType of any installed app works. Use `open_in_desk` for those that need their Desk form, e.g.
+submittable documents or item tables with calculations: the CRM has no submit button and doesn't run
+Desk's client scripts.
 """
 
 import json
@@ -214,8 +219,10 @@ def get_extensions() -> list[dict]:
 				continue
 			if not frappe.has_permission(doctype, "read"):
 				continue
-			seen.add(doctype)
 			meta = frappe.get_meta(doctype)
+			if meta.istable or meta.issingle:
+				continue
+			seen.add(doctype)
 			result.append(
 				{
 					"doctype": doctype,
@@ -224,6 +231,8 @@ def get_extensions() -> list[dict]:
 					"label_singular": item.get("label_singular") or item.get("label") or doctype,
 					"icon": item.get("icon") or "box",
 					"title_field": meta.title_field or "name",
+					"open_in_desk": bool(item.get("open_in_desk")),
+					"can_create": bool(frappe.has_permission(doctype, "create")),
 					"related": [
 						r for r in item.get("related") or [] if r.get("doctype") and meta.has_field(r.get("fieldname"))
 					],
