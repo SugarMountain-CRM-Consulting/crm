@@ -98,7 +98,15 @@ Also:
 | links, Ctrl+K and phone width for any DocType ([#3709](https://github.com/frappe/crm/pull/3709), [#3776](https://github.com/frappe/crm/pull/3776), [#3735](https://github.com/frappe/crm/pull/3735)) | gaps we have today |
 | Organization and Contact on these pages. Lead and Deal stay as they are for now | our changes in `Organization.vue` and `Contact.vue`. The module tabs on leads and deals are probably still needed |
 
-**It may come to version 16:** these PRs have the label `to-be-backported`, and the Frappe functions they need are in Frappe v16.63.0. No backport of them to `version-16-hotfix` was open yet, and there is no date.
+**It may come to version 16:** these PRs have the label `to-be-backported`. No backport of them to `version-16-hotfix` was open yet, and there is no date.
+
+**Tested on 2026-12-04** with upstream's `develop` (5a93a63), unchanged:
+- **It doesn't run on Frappe 16.63.1.** The build needs parts of `@framework/ui` (side panel, field actions), and the server needs `frappe.whitelist(rate_limit=...)`. Both are only in Frappe's `develop`. Picking single PRs onto version 16 conflicts almost everywhere.
+- **With Frappe's `develop` it runs,** and `xrm` and `bhms_customizations` install without changes. BHMS Payment has a menu entry, a list and a record page without our fork. Hiding and sorting menu entries works.
+- **Related records** show under Connections on the generic pages. A tab needs a CRM Form Script with `linkedList`. This works on organizations (tested), **but not on deals**: `mergeFormTabs` skips such tabs on the hand-built deal and lead pages.
+- **Scripts still change:** class scripts became deprecated on 2026-12-02 in favour of page scripts (`export default { ... }`).
+
+**When the backport arrives:** CRM Module entries become rows of Frappe's `Custom Sidebar` (menu) and page scripts (tabs). DocTypes, Link fields and data stay as they are. Of our fork, probably only the module tabs on leads and deals remain.
 
 Until then:
 - No larger features for menu, lists or record pages in this fork.
