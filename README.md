@@ -5,6 +5,7 @@
 >
 > - **Every change is marked** in the code: search for `OLIB-FORK` (`git grep -n OLIB-FORK`). Files that exist only in this fork have `OLIB-FORK FILE` in their first lines. Code without a marker is original Frappe CRM code.
 > - **All changed and added files, the rules for changes and the update steps** are in [OLIB_CHANGES.md](OLIB_CHANGES.md).
+> - **How it is used:** our app `xrm` fills the extension point `crm_extensions` (`crm/api/extensions.py`). Customer apps (`<customer>_customizations`) don't use the fork directly, they tell `xrm` which DocTypes to show. The fork knows neither of them and also works alone. The overview of all apps is in the [README of `xrm`](../xrm/README.md#how-the-apps-work-together).
 > - The licence is the AGPL-3.0, like the original. The original README follows below.
 <!-- OLIB-FORK END -->
 
