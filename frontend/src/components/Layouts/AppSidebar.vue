@@ -172,10 +172,7 @@ import PinIcon from '@/components/Icons/PinIcon.vue'
 import UserDropdown from '@/components/UserDropdown.vue'
 // OLIB-FORK BEGIN: sidebar entries of other apps
 // was: import { getNavigationItems } from '@/utils/navigation'
-import {
-  getNavigationItems,
-  getExtensionNavigationItems,
-} from '@/utils/navigation'
+import { getSidebarItems } from '@/utils/navigation'
 import { getExtensionByDoctype } from '@/stores/extensions'
 // OLIB-FORK END
 import ContactsIcon from '@/components/Icons/ContactsIcon.vue'
@@ -226,7 +223,8 @@ const isSidebarCollapsed = useStorage('isSidebarCollapsed', false)
 // even when the stored rail state says otherwise.
 const isCollapsed = computed(() => isSidebarCollapsed.value && !props.mobile)
 
-const links = getNavigationItems({ mobile: props.mobile })
+// OLIB-FORK: with DocTypes of other apps, sorted; was: getNavigationItems({ mobile: props.mobile })
+const links = getSidebarItems({ mobile: props.mobile })
 const showFlow = hasFlowLauncher()
 
 const allViews = computed(() => {
@@ -235,18 +233,8 @@ const allViews = computed(() => {
       name: 'All Views',
       hideLabel: true,
       opened: true,
-      // OLIB-FORK BEGIN: DocTypes of other apps added (hook crm_extensions)
-      // was: views: links.map((link) => ({ label, icon, key, to }))
-      views: [
-        ...links.map((link) => ({
-          label: link.label,
-          icon: link.icon,
-          key: link.route,
-          to: { name: link.route },
-        })),
-        ...getExtensionNavigationItems(),
-      ],
-      // OLIB-FORK END
+      // OLIB-FORK: links already have this shape; was: links.map((link) => ({ label, icon, key, to }))
+      views: links,
     },
   ]
   if (getPublicViews().length) {

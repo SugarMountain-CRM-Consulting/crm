@@ -42,6 +42,8 @@ A module can be any DocType, also one of ERPNext or another app. If it needs its
 calculations), set `open_in_desk` in `crm_extensions`: list and tabs stay in the CRM, records open in Desk.
 All options are described in `crm/api/extensions.py`.
 
+The hook `crm_navigation` sorts and hides sidebar entries, also the CRM's own. It only changes the menu, not permissions.
+
 Also:
 - Keep the original name: the app and the repository stay `crm`, the product stays "Frappe CRM".
 - Keep Frappe CRM's own terms (Deal, Organization …). Don't rename its objects.
@@ -52,12 +54,13 @@ Also:
 |---|---|---|
 | `README.md` | note that this is a fork | – |
 | `AGENTS.md` | fork rules for coding agents | – |
-| `crm/www/crm.py` | adds modules and islands to the boot data | modules appear in the sidebar |
+| `crm/www/crm.py` | adds modules, islands and the order of the sidebar to the boot data | modules appear in the sidebar |
 | `crm/api/doc.py` | default columns for DocTypes without `default_list_data` | list, group by and kanban of a module show data |
 | `crm/fcrm/doctype/crm_view_settings/crm_view_settings.py` | the same defaults when a view is saved | filter a module's list: the columns stay, also after a reload |
 | `frontend/src/router.js` | routes `/m/:doctype` for the generic pages | open a module and a record |
-| `frontend/src/utils/navigation.js` | sidebar entries of modules | modules appear in the sidebar |
+| `frontend/src/utils/navigation.js` | sidebar entries of modules, order and hidden entries | modules appear in the sidebar, a hidden standard entry doesn't |
 | `frontend/src/components/Layouts/AppSidebar.vue` | shows these entries, saved views of modules | entry is highlighted, pinned view opens |
+| `frontend/src/components/CommandPalette/useCRMCommands.js` | "Navigate" has the same entries as the sidebar | Ctrl+K lists the modules |
 | `frontend/src/components/ViewBreadcrumbs.vue` | label and route parameters for the generic pages | breadcrumb on a module list |
 | `frontend/src/components/Activities/Activities.vue` | content of module and island tabs | open the tab on a lead and a deal |
 | `frontend/src/pages/Lead.vue` | module and island tabs | tab on a lead |
@@ -70,7 +73,8 @@ Also:
 |---|---|
 | `crm/api/extensions.py` | the hooks, list defaults, timeline |
 | `crm/tests/test_extensions.py` | tests for it |
-| `frontend/src/stores/extensions.js` | modules and islands from the boot data |
+| `frontend/src/stores/extensions.js` | modules, islands and the order of the sidebar from the boot data |
+| `frontend/tests/unit/sidebarItems.test.js` | tests for the sidebar entries |
 | `frontend/src/pages/ExtensionList.vue` | generic list page |
 | `frontend/src/pages/ExtensionRecord.vue` | generic record page |
 | `frontend/src/components/ListViews/ExtensionListView.vue` | generic list |
@@ -80,6 +84,17 @@ Also:
 | `scripts/check_fork_markers.py` | checks the markers and these lists |
 | `OLIB_CHANGES.md` | this file |
 | `CLAUDE.md` | points Claude Code to `AGENTS.md` (listed in upstream's `.gitignore`, so it was added with `git add -f`) |
+
+## Frappe CRM 2.0 will replace parts of this fork
+Seen on upstream's `develop` on 2026-12-04, no release date known:
+
+| Upstream | Replaces here |
+|---|---|
+| sidebar on Frappe's DocTypes `Sidebar` / `Custom Sidebar`, with a "Customize sidebar" dialog (for everyone and per user) | `crm_navigation` |
+| list and record pages for any DocType (`crm/api/generic_pages.py`, `/crm/<slug>`) | `ExtensionList.vue`, `ExtensionRecord.vue` and the routes `/m/…` |
+| Connections in the side panel of records | maybe the module tabs |
+
+Compare this before adding larger features, and before moving to 2.0. Don't merge `develop` into `olib-16`.
 
 ## Update to a new upstream release
 About once a month, sooner for security fixes. Merge, don't rebase: installed benches pull `olib-16`.

@@ -94,8 +94,9 @@ def get_boot():
 			"cloud_settings": get_cloud_settings(),
 			"translated_doctypes": get_translated_doctypes(),
 			"translated_messages": get_messages_for_boot(),
-			# OLIB-FORK BEGIN: modules and islands of other apps
+			# OLIB-FORK BEGIN: modules and islands of other apps, order of the sidebar
 			"crm_extensions": get_crm_extensions(),
+			"crm_navigation": get_crm_navigation(),
 			"crm_record_islands": get_crm_record_islands(),
 			# OLIB-FORK END
 			"timezone": {
@@ -109,7 +110,7 @@ def get_boot():
 	)
 
 
-# OLIB-FORK BEGIN: boot data for the hooks crm_extensions and crm_record_islands
+# OLIB-FORK BEGIN: boot data for the hooks crm_extensions, crm_navigation and crm_record_islands
 def get_crm_extensions() -> list:
 	"""DocTypes other apps add to the CRM UI (hook `crm_extensions`). Never breaks the page load."""
 	try:
@@ -118,6 +119,17 @@ def get_crm_extensions() -> list:
 		return get_extensions()
 	except Exception:
 		frappe.log_error(title="CRM extensions")
+		return []
+
+
+def get_crm_navigation() -> list:
+	"""Order and visibility of the sidebar entries (hook `crm_navigation`)."""
+	try:
+		from crm.api.extensions import get_navigation
+
+		return get_navigation()
+	except Exception:
+		frappe.log_error(title="CRM navigation")
 		return []
 
 

@@ -14,7 +14,8 @@ import {
   getCommandPaletteContext,
   setCommandPaletteProvider,
 } from '@/composables/useCommandPalette'
-import { getNavigationItems } from '@/utils/navigation'
+// OLIB-FORK: the same entries as in the sidebar; was: import { getNavigationItems }
+import { getSidebarItems } from '@/utils/navigation'
 import { activityHashFor } from '@/utils/activityHash'
 import { activityCommand } from './activityCommands'
 import ContactsIcon from '@/components/Icons/ContactsIcon.vue'
@@ -288,20 +289,23 @@ function contextualCommands(tracked) {
 }
 
 function navigationCommands(tracked) {
-  return getNavigationItems().map((item) =>
+  // OLIB-FORK BEGIN: the same entries as in the sidebar
+  // was: getNavigationItems(), id: `navigate-${item.route}`, router.push({ name: item.route })
+  return getSidebarItems().map((item) =>
     tracked(
       {
-        id: `navigate-${item.route}`,
+        id: `navigate-${item.key}`,
         title: item.label,
         group: 'Navigate',
         icon: item.icon,
         weight: 0.7,
         keywords: `go open ${item.label}`,
-        perform: () => router.push({ name: item.route }),
+        perform: () => router.push(item.to),
       },
       'navigation',
     ),
   )
+  // OLIB-FORK END
 }
 
 function createCommands(tracked, emit, showModal) {

@@ -4,7 +4,7 @@ from unittest.mock import patch
 import frappe
 
 from crm.api.doc import get_data
-from crm.api.extensions import get_extensions, get_record_islands, get_timeline
+from crm.api.extensions import get_extensions, get_navigation, get_record_islands, get_timeline
 from crm.fcrm.doctype.crm_view_settings.crm_view_settings import create_or_update_standard_view
 from crm.tests import CRMTestCase
 
@@ -49,6 +49,10 @@ def unknown_extension():
 
 def broken_extension():
 	raise ValueError("broken extension")
+
+
+def navigation():
+	return [{"doctype": "CRM Deal"}, {"doctype": "FCRM Note", "hidden": 1}, {"doctype": "CRM Deal", "hidden": 1}, {}]
 
 
 def islands():
@@ -116,6 +120,18 @@ class TestExtensions(CRMTestCase):
 			result = self.extensions("broken_extension", "unknown_extension", "note_extension")
 
 		self.assertEqual([e["doctype"] for e in result], ["FCRM Note"])
+		log_error.assert_called_once()
+
+	def test_navigation_keeps_order_and_survives_a_broken_hook(self):
+		with (
+			patch_hook("crm_navigation", ["broken_extension", "navigation"]),
+			patch("crm.api.extensions.frappe.log_error") as log_error,
+		):
+			result = get_navigation()
+
+		self.assertEqual(
+			result, [{"doctype": "CRM Deal", "hidden": False}, {"doctype": "FCRM Note", "hidden": True}]
+		)
 		log_error.assert_called_once()
 
 	def test_only_registered_islands_are_returned(self):

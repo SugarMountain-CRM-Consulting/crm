@@ -6,6 +6,11 @@ export function getExtensions() {
   return Array.isArray(window.crm_extensions) ? window.crm_extensions : []
 }
 
+/** Order and visibility of the sidebar entries (hook `crm_navigation`). */
+export function getNavigationOrder() {
+  return Array.isArray(window.crm_navigation) ? window.crm_navigation : []
+}
+
 export function getExtensionBySlug(slug) {
   return getExtensions().find((e) => e.slug === slug)
 }

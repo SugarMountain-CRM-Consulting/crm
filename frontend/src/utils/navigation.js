@@ -10,7 +10,11 @@ import LucideLayoutDashboard from '~icons/lucide/layout-dashboard'
 import router from '@/router'
 // OLIB-FORK BEGIN: sidebar entries of other apps
 import { spriteIcon } from '@/utils/spriteIcon'
-import { getExtensions, extensionListRoute } from '@/stores/extensions'
+import {
+  getExtensions,
+  getNavigationOrder,
+  extensionListRoute,
+} from '@/stores/extensions'
 // OLIB-FORK END
 
 export const navigationItems = [
@@ -30,15 +34,45 @@ export const navigationItems = [
   { label: 'Call Logs', icon: PhoneIcon, route: 'Call Logs' },
 ]
 
-// OLIB-FORK BEGIN
-/** Sidebar entries for DocTypes added by other apps (hook `crm_extensions`). */
-export function getExtensionNavigationItems() {
-  return getExtensions().map((ext) => ({
-    label: ext.label,
-    icon: spriteIcon(ext.icon),
-    key: `ext:${ext.slug}`,
-    to: extensionListRoute(ext),
-  }))
+// OLIB-FORK BEGIN: one sidebar from the CRM's own pages and DocTypes of other apps (hooks crm_extensions, crm_navigation)
+const PAGE_DOCTYPES = {
+  Leads: 'CRM Lead',
+  Deals: 'CRM Deal',
+  Contacts: 'Contact',
+  Organizations: 'CRM Organization',
+  Notes: 'FCRM Note',
+  Tasks: 'CRM Task',
+  'Call Logs': 'CRM Call Log',
+}
+
+/** Sidebar entries in the order of `crm_navigation`, without hidden ones. Home and Dashboard stay first. */
+export function getSidebarItems({ mobile = false } = {}) {
+  const items = [
+    ...getNavigationItems({ mobile }).map((item) => ({
+      label: item.label,
+      icon: item.icon,
+      key: item.route,
+      to: { name: item.route },
+      doctype: PAGE_DOCTYPES[item.route],
+    })),
+    ...getExtensions().map((ext) => ({
+      label: ext.label,
+      icon: spriteIcon(ext.icon),
+      key: `ext:${ext.slug}`,
+      to: extensionListRoute(ext),
+      doctype: ext.doctype,
+    })),
+  ]
+
+  const order = getNavigationOrder()
+  const hidden = new Set(order.filter((o) => o.hidden).map((o) => o.doctype))
+  const positions = new Map(order.map((o, index) => [o.doctype, index]))
+  const rank = (item) =>
+    item.doctype ? (positions.get(item.doctype) ?? order.length) : -1
+
+  return items
+    .filter((item) => !hidden.has(item.doctype))
+    .sort((a, b) => rank(a) - rank(b))
 }
 // OLIB-FORK END
 

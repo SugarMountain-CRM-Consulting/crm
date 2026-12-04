@@ -8,7 +8,7 @@ This repository is a thin fork of Frappe CRM (branch `olib-16`); the context bel
 - **List** every changed or new file in `OLIB_CHANGES.md`.
 - **Find** existing changes with `git grep -n OLIB-FORK`. Code without a marker is upstream code.
 - **Keep upstream edits small.** Put new code in new files. Don't reformat or refactor upstream code.
-- **Nothing specific to XRM or a customer** belongs here. That goes into `xrm` or `<customer>_customizations`, through the hooks `crm_extensions` and `crm_record_islands`.
+- **Nothing specific to XRM or a customer** belongs here. That goes into `xrm` or `<customer>_customizations`, through the hooks `crm_extensions`, `crm_navigation` and `crm_record_islands`.
 - **Don't rename** the app (`crm`, "Frappe CRM"), its objects or its terms (Deal, Organization …).
 - **Before committing,** run `python3 scripts/check_fork_markers.py`, and in `frontend/` run `yarn test:run` and `yarn build`.
 - **Server tests** only on a separate test site: they leave many records behind.

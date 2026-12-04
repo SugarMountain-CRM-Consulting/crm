@@ -204,6 +204,31 @@ def get_record_islands() -> list[dict]:
 	return result
 
 
+def get_navigation() -> list[dict]:
+	"""Order and visibility of the sidebar entries, from the hook `crm_navigation`:
+
+	    crm_navigation = ["my_app.crm.get_navigation"]
+	    # returns, in menu order, [{"doctype": "CRM Deal"}, {"doctype": "FCRM Note", "hidden": True}]
+
+	It covers the CRM's own DocTypes and those from `crm_extensions`. DocTypes that are not listed come last, Home and
+	Dashboard always first. It only changes the menu, not what users may open: that is up to permissions.
+	"""
+	result = []
+	seen = set()
+	for method in frappe.get_hooks("crm_navigation") or []:
+		try:
+			items = frappe.get_attr(method)() or []
+		except Exception:
+			frappe.log_error(title=f"CRM navigation {method} failed")
+			continue
+		for item in items:
+			doctype = item.get("doctype")
+			if doctype and doctype not in seen:
+				seen.add(doctype)
+				result.append({"doctype": doctype, "hidden": bool(item.get("hidden"))})
+	return result
+
+
 def get_extensions() -> list[dict]:
 	result = []
 	seen = set()
