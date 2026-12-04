@@ -85,16 +85,24 @@ Also:
 | `OLIB_CHANGES.md` | this file |
 | `CLAUDE.md` | points Claude Code to `AGENTS.md` (listed in upstream's `.gitignore`, so it was added with `git add -f`) |
 
-## Frappe CRM 2.0 will replace parts of this fork
-Seen on upstream's `develop` on 2026-12-04, no release date known:
+## Upstream is building the same: plan to drop parts of this fork
+**Versions:** since November 2026, Frappe CRM's version follows Frappe's. 1.x ended with v1.92 (`main` gets no more updates), now there are v15.x (`version-15`) and v16.x (`version-16`). `develop` is for Frappe's `develop`, its version `2.0.0-dev` is only a leftover.
+
+**Any DocType in the CRM** ([plan, frappe/crm#3631](https://github.com/frappe/crm/issues/3631)) is merged to `develop`, checked on 2026-12-04:
 
 | Upstream | Replaces here |
 |---|---|
-| sidebar on Frappe's DocTypes `Sidebar` / `Custom Sidebar`, with a "Customize sidebar" dialog (for everyone and per user) | `crm_navigation` |
-| list and record pages for any DocType (`crm/api/generic_pages.py`, `/crm/<slug>`) | `ExtensionList.vue`, `ExtensionRecord.vue` and the routes `/m/…` |
-| Connections in the side panel of records | maybe the module tabs |
+| menu on Frappe's DocTypes `Sidebar` / `Custom Sidebar`, with a "Customize sidebar" dialog, for everyone and per user ([#3679](https://github.com/frappe/crm/pull/3679)) | `crm_navigation` |
+| list and record pages for any DocType at `/crm/<slug>` ([#3708](https://github.com/frappe/crm/pull/3708), [#3706](https://github.com/frappe/crm/pull/3706)) | `ExtensionList.vue`, `ExtensionRecord.vue`, the routes `/m/…` |
+| links, Ctrl+K and phone width for any DocType ([#3709](https://github.com/frappe/crm/pull/3709), [#3776](https://github.com/frappe/crm/pull/3776), [#3735](https://github.com/frappe/crm/pull/3735)) | gaps we have today |
+| Organization and Contact on these pages. Lead and Deal stay as they are for now | our changes in `Organization.vue` and `Contact.vue`. The module tabs on leads and deals are probably still needed |
 
-Compare this before adding larger features, and before moving to 2.0. Don't merge `develop` into `olib-16`.
+**It may come to version 16:** these PRs have the label `to-be-backported`, and the Frappe functions they need are in Frappe v16.63.0. No backport of them to `version-16-hotfix` was open yet, and there is no date.
+
+Until then:
+- No larger features for menu, lists or record pages in this fork.
+- Before every upstream merge, check whether the release contains these changes. If so, replace our parts instead of merging both.
+- Don't merge `develop` into `olib-16`.
 
 ## Update to a new upstream release
 About once a month, sooner for security fixes. Merge, don't rebase: installed benches pull `olib-16`.
