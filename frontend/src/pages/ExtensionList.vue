@@ -31,7 +31,10 @@
       v-model:resizeColumn="triggerResize"
       v-model:updatedPageCount="updatedPageCount"
       :doctype="extension.doctype"
-      :options="{ allowedViews: ['list', 'group_by', 'kanban'] }"
+      :options="{
+        allowedViews: ['list', 'group_by', 'kanban'],
+        pageTitle: __(extension.label),
+      }"
     />
     <KanbanView
       v-if="route.params.viewType == 'kanban'"

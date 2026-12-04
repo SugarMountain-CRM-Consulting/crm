@@ -514,7 +514,8 @@ const currentView = computed(() => {
 usePageMeta(() => {
   let label = currentView.value.label
   if (currentView.value.is_standard) {
-    let routeName = route.name
+    // OLIB-FORK: modules share one route, so they pass their own name; was: let routeName = route.name
+    let routeName = props.options?.pageTitle || route.name
     label = `${routeName} - ${label}`
   }
   return {

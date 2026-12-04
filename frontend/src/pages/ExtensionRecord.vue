@@ -72,6 +72,7 @@ import ExtensionRelatedList from '@/components/Extensions/ExtensionRelatedList.v
 import ActivityIcon from '@/components/Icons/ActivityIcon.vue'
 import { useDocument } from '@/data/document'
 import { globalStore } from '@/stores/global'
+import { getSettings } from '@/stores/settings'
 import { getMeta } from '@/stores/meta'
 import {
   getExtensionBySlug,
@@ -102,6 +103,7 @@ const props = defineProps({
 
 const router = useRouter()
 const { $dialog, $socket } = globalStore()
+const { brand } = getSettings()
 const extension = getExtensionBySlug(props.doctype)
 const doctype = extension?.doctype || ''
 // direct links to a record that belongs in Desk
@@ -122,7 +124,7 @@ const title = computed(() => {
   return document.doc?.[tf] || props.docname
 })
 
-usePageMeta(() => ({ title: title.value }))
+usePageMeta(() => ({ title: title.value, icon: brand.favicon }))
 
 const breadcrumbs = computed(() => [
   { label: __(extension?.label || doctype), route: extensionListRoute(extension) },

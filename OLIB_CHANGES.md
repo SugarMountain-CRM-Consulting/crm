@@ -61,6 +61,7 @@ Also:
 | `frontend/src/utils/navigation.js` | sidebar entries of modules, order and hidden entries | modules appear in the sidebar, a hidden standard entry doesn't |
 | `frontend/src/components/Layouts/AppSidebar.vue` | shows these entries, saved views of modules | entry is highlighted, pinned view opens |
 | `frontend/src/components/CommandPalette/useCRMCommands.js` | "Navigate" has the same entries as the sidebar | Ctrl+K lists the modules |
+| `frontend/src/components/ViewControls.vue` | browser title of module lists | the browser tab of a module shows e.g. "Payments - List" |
 | `frontend/src/components/ViewBreadcrumbs.vue` | label and route parameters for the generic pages | breadcrumb on a module list |
 | `frontend/src/components/Activities/Activities.vue` | content of module and island tabs | open the tab on a lead and a deal |
 | `frontend/src/pages/Lead.vue` | module and island tabs | tab on a lead |
